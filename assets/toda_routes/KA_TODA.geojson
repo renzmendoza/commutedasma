@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Drop-off Point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.956764, 14.338923]
+      }
+    }
+  ]
+}

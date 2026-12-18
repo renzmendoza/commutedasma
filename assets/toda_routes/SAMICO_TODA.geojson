@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Salitran to Southfield Crossing Aguinaldo Hi-way"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.937513,
+          14.350414
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Salitran to Southfield Route Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.938579,
+          14.350498
+        ]
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import '../models/transit_models.dart';
 import '../models/trip_models.dart';
 import '../services/jeepney_fare_calculator.dart';
 import '../services/route_geometry.dart';
+import '../services/toda_feeder_service.dart';
 import '../widgets/route_result_card.dart';
 import 'navigation_screen.dart';
 
@@ -15,6 +16,7 @@ class RouteComparisonScreen extends StatefulWidget {
   final String fromName;
   final String toName;
   final List<TripOption> options;
+  final List<TodaSuggestion> todaSuggestions;
 
   const RouteComparisonScreen({
     super.key,
@@ -23,6 +25,7 @@ class RouteComparisonScreen extends StatefulWidget {
     required this.fromName,
     required this.toName,
     required this.options,
+    this.todaSuggestions = const [],
   });
 
   @override
@@ -34,6 +37,7 @@ class _RouteComparisonScreenState extends State<RouteComparisonScreen> {
   late TripOption _selectedOption;
   String _activeFilter = 'Fastest';
   PassengerFareType _passengerType = PassengerFareType.regular;
+  TodaSuggestion? _selectedTodaSuggestion;
 
   @override
   void initState() {
@@ -215,74 +219,182 @@ class _RouteComparisonScreenState extends State<RouteComparisonScreen> {
               // Mini Map View
               SizedBox(
                 height: 160,
-                child: FlutterMap(
-                  mapController: _mapController,
-                  options: MapOptions(
-                    initialCenter: widget.fromPoint,
-                    initialZoom: 13.5,
-                  ),
+                child: Stack(
                   children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.commutedasma.app.v1',
-                    ),
-                    PolylineLayer(
-                      polylines: selectedOption.legs.map((s) {
-                        return Polyline(
-                          points: RouteGeometry.densify(s.path),
-                          color: s.mode == TransitMode.walk
-                              ? s.isEstimatedStreetPath
-                                    ? Colors.grey
-                                    : Colors.blue.shade600
-                              : const Color(0xFF006C3B),
-                          strokeWidth: 4.5,
-                          pattern: s.mode == TransitMode.walk
-                              ? StrokePattern.dashed(segments: const [10, 8])
-                              : const StrokePattern.solid(),
-                        );
-                      }).toList(),
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        for (final leg in selectedOption.legs)
-                          if (leg.mode == TransitMode.jeepney &&
-                              leg.paraPoint != null)
-                            Marker(
-                              point: leg.paraPoint!,
-                              width: 42,
-                              height: 42,
-                              child: const Tooltip(
-                                message: 'Para / alight here',
-                                child: Icon(
-                                  Icons.flag_circle,
-                                  color: Colors.deepOrange,
-                                  size: 34,
+                    FlutterMap(
+                      mapController: _mapController,
+                      options: MapOptions(
+                        initialCenter: widget.fromPoint,
+                        initialZoom: 13.5,
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.commutedasma.app.v1',
+                        ),
+                        PolylineLayer(
+                          polylines: selectedOption.legs.map((s) {
+                            return Polyline(
+                              points: RouteGeometry.densify(s.path),
+                              color: s.mode == TransitMode.walk
+                                  ? s.isEstimatedStreetPath
+                                        ? Colors.grey
+                                        : Colors.blue.shade600
+                                  : s.mode == TransitMode.tricycle
+                                  ? Colors.orange
+                                  : const Color(0xFF006C3B),
+                              strokeWidth: 4.5,
+                              pattern: s.mode == TransitMode.walk
+                                  ? StrokePattern.dashed(
+                                      segments: const [10, 8],
+                                    )
+                                  : const StrokePattern.solid(),
+                            );
+                          }).toList(),
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            for (final suggestion in widget.todaSuggestions)
+                              Marker(
+                                point: suggestion.location,
+                                width: 44,
+                                height: 44,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(
+                                      () =>
+                                          _selectedTodaSuggestion = suggestion,
+                                    );
+                                  },
+                                  child: Tooltip(
+                                    message:
+                                        '${suggestion.name} - ${suggestion.pointName}',
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: suggestion.verified
+                                            ? Colors.orange
+                                            : Colors.orange.shade200,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.local_taxi,
+                                        color: Colors.white,
+                                        size: 24,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
+                            for (final leg in selectedOption.legs)
+                              if (leg.mode == TransitMode.jeepney &&
+                                  leg.paraPoint != null)
+                                Marker(
+                                  point: leg.paraPoint!,
+                                  width: 42,
+                                  height: 42,
+                                  child: const Tooltip(
+                                    message: 'Para / alight here',
+                                    child: Icon(
+                                      Icons.flag_circle,
+                                      color: Colors.deepOrange,
+                                      size: 34,
+                                    ),
+                                  ),
+                                ),
+                            Marker(
+                              point: widget.fromPoint,
+                              width: 30,
+                              height: 30,
+                              child: const Icon(
+                                Icons.location_on,
+                                color: Color(0xFF006C3B),
+                                size: 30,
+                              ),
                             ),
-                        Marker(
-                          point: widget.fromPoint,
-                          width: 30,
-                          height: 30,
-                          child: const Icon(
-                            Icons.location_on,
-                            color: Color(0xFF006C3B),
-                            size: 30,
-                          ),
-                        ),
-                        Marker(
-                          point: widget.toPoint,
-                          width: 30,
-                          height: 30,
-                          child: const Icon(
-                            Icons.location_on,
-                            color: Colors.red,
-                            size: 30,
-                          ),
+                            Marker(
+                              point: widget.toPoint,
+                              width: 30,
+                              height: 30,
+                              child: const Icon(
+                                Icons.location_on,
+                                color: Colors.red,
+                                size: 30,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
+                    if (_selectedTodaSuggestion != null)
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 8,
+                        child: Material(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          elevation: 4,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.local_taxi,
+                                  color: Colors.deepOrange,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${_selectedTodaSuggestion!.name} - ${_selectedTodaSuggestion!.pointName}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${_selectedTodaSuggestion!.role} • '
+                                        '${_selectedTodaSuggestion!.distanceMeters.round()} m from selected location',
+                                        style: const TextStyle(fontSize: 11),
+                                      ),
+                                      Text(
+                                        _selectedTodaSuggestion!.verified
+                                            ? 'Verified transfer'
+                                            : 'Pending connection verification',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color:
+                                              _selectedTodaSuggestion!.verified
+                                              ? Colors.green.shade700
+                                              : Colors.orange.shade800,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.close, size: 18),
+                                  onPressed: () {
+                                    setState(
+                                      () => _selectedTodaSuggestion = null,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

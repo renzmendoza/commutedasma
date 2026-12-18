@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.965335,
+          14.344856
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Start PT. From SMC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.973044,
+          14.350242
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Salawag Elementary School"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.981101,
+          14.353692
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Salawag Drop-off"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.981133,
+          14.353958
+        ]
+      }
+    }
+  ]
+}

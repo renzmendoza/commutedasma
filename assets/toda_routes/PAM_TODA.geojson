@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Drop-off Manila Memorial"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.972992,
+          14.291978
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Drop-off Providence"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.973216,
+          14.291408
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.97741,
+          14.290463
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Drop-off Gawad Kalinga"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.978996,
+          14.290704
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tierra Vista Drop-off"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.945464, 14.296435]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Metrogate Terminal(proposed)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.947816, 14.297963]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "LPS Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.957897, 14.299817]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Charbel Drop-off"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.964899, 14.299591]
+      }
+    }
+  ]
+}

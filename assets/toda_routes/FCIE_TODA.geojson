@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "FCIE"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.93307, 14.292102]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "From Humayao"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.938537, 14.293665]
+      }
+    }
+  ]
+}

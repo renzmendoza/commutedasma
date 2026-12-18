@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dasmarinas Technopark"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.992642,
+          14.286201
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "PATODA Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.988014,
+          14.287907
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "From Paliparan 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.992362,
+          14.305959
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Paliparan 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.992745,
+          14.306039
+        ]
+      }
+    }
+  ]
+}

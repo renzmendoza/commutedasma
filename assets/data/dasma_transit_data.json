@@ -76,8 +76,580 @@
       "lat": 14.3265,
       "lng": 120.9355,
       "description": "Near Bayan"
+    },
+    {
+      "id": "toda_fcie",
+      "name": "FCIE",
+      "lat": 14.292102,
+      "lng": 120.93307,
+      "description": "FCIE TODA"
+    },
+    {
+      "id": "toda_fcie_humayao",
+      "name": "From Humayao",
+      "lat": 14.293665,
+      "lng": 120.938537,
+      "description": "FCIE TODA"
+    },
+    {
+      "id": "toda_crafss_terminal",
+      "name": "Terminal",
+      "lat": 14.340917,
+      "lng": 120.937475,
+      "description": "CRAFSS TODA"
+    },
+    {
+      "id": "toda_crafss_crescent",
+      "name": "Going to Crescent Hills",
+      "lat": 14.33941,
+      "lng": 120.941697,
+      "description": "CRAFSS TODA"
+    },
+    {
+      "id": "toda_crafss_amaris",
+      "name": "Going to Amaris SUBD",
+      "lat": 14.340958,
+      "lng": 120.940938,
+      "description": "CRAFSS TODA"
+    },
+    {
+      "id": "toda_crafss_sunnycrest",
+      "name": "Sunnycrest",
+      "lat": 14.343191,
+      "lng": 120.940646,
+      "description": "CRAFSS TODA"
+    },
+    {
+      "id": "toda_charm_terminal",
+      "name": "Terminal Charbel",
+      "lat": 14.2997,
+      "lng": 120.96502,
+      "description": "CHARM TODA"
+    },
+    {
+      "id": "toda_charm_dropoff",
+      "name": "Drop-off PT",
+      "lat": 14.299938,
+      "lng": 120.957915,
+      "description": "CHARM TODA"
+    },
+    {
+      "id": "toda_charm_providence",
+      "name": "Providence Memorial Drop-off",
+      "lat": 14.293128,
+      "lng": 120.972173,
+      "description": "CHARM TODA"
+    },
+    {
+      "id": "toda_bm_terminal",
+      "name": "Terminal BM_TODA",
+      "lat": 14.323329,
+      "lng": 120.954144,
+      "description": "BM TODA"
+    },
+    {
+      "id": "toda_bm_chesterville",
+      "name": "To Chesterville",
+      "lat": 14.32759,
+      "lng": 120.950003,
+      "description": "BM TODA"
+    },
+    {
+      "id": "toda_bm_isabel",
+      "name": "Isabel Dropoff",
+      "lat": 14.326593,
+      "lng": 120.948584,
+      "description": "BM TODA"
+    },
+    {
+      "id": "toda_aca_terminal",
+      "name": "Terminal_ACA",
+      "lat": 14.323039,
+      "lng": 120.970901,
+      "description": "ACA TODA"
+    },
+    {
+      "id": "toda_aca_burol",
+      "name": "Burol 3",
+      "lat": 14.324699,
+      "lng": 120.967955,
+      "description": "ACA TODA"
+    },
+    {
+      "id": "toda_aca_school",
+      "name": "School Dropoff",
+      "lat": 14.322238,
+      "lng": 120.971356,
+      "description": "ACA TODA"
+    },
+    {
+      "id": "toda_aca_tierra",
+      "name": "Tierra Verde",
+      "lat": 14.321571,
+      "lng": 120.972381,
+      "description": "ACA TODA"
+    },
+    {
+      "id": "toda_mh2000_paliparan",
+      "name": "Paliparan 2",
+      "lat": 14.30599,
+      "lng": 120.992774,
+      "description": "MH2000 TODA"
+    },
+    {
+      "id": "toda_mh2000_route",
+      "name": "From Paliparan 2 to MH2000",
+      "lat": 14.306037,
+      "lng": 120.992771,
+      "description": "MH2000 TODA"
+    },
+    {
+      "id": "toda_mh2000_terminal",
+      "name": "Terminal",
+      "lat": 14.306835,
+      "lng": 120.992006,
+      "description": "MH2000 TODA"
+    },
+    {
+      "id": "toda_mcpavs_paliparan",
+      "name": "To Paliparan",
+      "lat": 14.319213,
+      "lng": 120.981254,
+      "description": "MCPAVS TODA"
+    },
+    {
+      "id": "toda_mcpavs_route",
+      "name": "Route Point",
+      "lat": 14.319265,
+      "lng": 120.981299,
+      "description": "MCPAVS TODA"
+    },
+    {
+      "id": "toda_mcpavs_pintong",
+      "name": "Pintong Gubat",
+      "lat": 14.322144,
+      "lng": 120.984539,
+      "description": "MCPAVS TODA"
+    },
+    {
+      "id": "toda_mcdp_terminal",
+      "name": "MCDP Terminal",
+      "lat": 14.320055,
+      "lng": 120.986305,
+      "description": "MCDP TODA"
+    },
+    {
+      "id": "toda_mcdp_pintong",
+      "name": "Pintong Gubat Drop-off",
+      "lat": 14.322219,
+      "lng": 120.984578,
+      "description": "MCDP TODA"
+    },
+    {
+      "id": "toda_lps_tierra",
+      "name": "Tierra Vista Drop-off",
+      "lat": 14.296435,
+      "lng": 120.945464,
+      "description": "LPS TODA"
+    },
+    {
+      "id": "toda_lps_metrogate",
+      "name": "Metrogate Terminal(proposed)",
+      "lat": 14.297963,
+      "lng": 120.947816,
+      "description": "LPS TODA"
+    },
+    {
+      "id": "toda_lps_terminal",
+      "name": "LPS Terminal",
+      "lat": 14.299817,
+      "lng": 120.957897,
+      "description": "LPS TODA"
+    },
+    {
+      "id": "toda_lps_charbel",
+      "name": "Charbel Drop-off",
+      "lat": 14.299591,
+      "lng": 120.964899,
+      "description": "LPS TODA"
+    },
+    {
+      "id": "toda_l1_langkaan",
+      "name": "Langkaan Road",
+      "lat": 14.293317,
+      "lng": 120.938688,
+      "description": "L1 TODA"
+    },
+    {
+      "id": "toda_l1_hall",
+      "name": "BRGY Hall",
+      "lat": 14.294114,
+      "lng": 120.938664,
+      "description": "L1 TODA"
+    },
+    {
+      "id": "toda_l1_terminal",
+      "name": "L1 TODA Main Terminal",
+      "lat": 14.294151,
+      "lng": 120.938709,
+      "description": "L1 TODA"
+    },
+    {
+      "id": "toda_l1_ica",
+      "name": "ICA",
+      "lat": 14.29605,
+      "lng": 120.944944,
+      "description": "L1 TODA"
+    },
+    {
+      "id": "toda_ka_dropoff",
+      "name": "Drop-off Point",
+      "lat": 14.338923,
+      "lng": 120.956764,
+      "description": "KA TODA"
+    },
+    {
+      "id": "toda_ghs_terminal",
+      "name": "Terminal",
+      "lat": 14.283341,
+      "lng": 120.961,
+      "description": "GHS TODA"
+    },
+    {
+      "id": "toda_gats_tup",
+      "name": "Terminal TUP",
+      "lat": 14.344981,
+      "lng": 120.96533,
+      "description": "GATS TODA"
+    },
+    {
+      "id": "toda_gats_terminal",
+      "name": "GATS_TODA Terminal",
+      "lat": 14.336582,
+      "lng": 120.954778,
+      "description": "GATS TODA"
+    },
+    {
+      "id": "toda_feds_university",
+      "name": "University Hills",
+      "lat": 14.308832,
+      "lng": 120.968862,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_luzvminda",
+      "name": "Luzvminda 2",
+      "lat": 14.310634,
+      "lng": 120.970017,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_pagasa",
+      "name": "PAG ASA",
+      "lat": 14.315935,
+      "lng": 120.976461,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_sannicolas",
+      "name": "San Nicolas 2",
+      "lat": 14.317902,
+      "lng": 120.973021,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_terminal",
+      "name": "Terminal",
+      "lat": 14.317092,
+      "lng": 120.963609,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_talipapa",
+      "name": "Area-E Talipapa",
+      "lat": 14.315602,
+      "lng": 120.95798,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_lorenzo2",
+      "name": "San Lorenzo 2",
+      "lat": 14.312695,
+      "lng": 120.958002,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_lorenzo1",
+      "name": "San Lorenzo 1",
+      "lat": 14.311785,
+      "lng": 120.959658,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_feds_luis",
+      "name": "San Luis 1",
+      "lat": 14.311999,
+      "lng": 120.962619,
+      "description": "FEDS TODA"
+    },
+    {
+      "id": "toda_pam_manila",
+      "name": "Drop-off Manila Memorial",
+      "lat": 14.291978,
+      "lng": 120.972992,
+      "description": "PAM TODA"
+    },
+    {
+      "id": "toda_pam_providence",
+      "name": "Drop-off Providence",
+      "lat": 14.291408,
+      "lng": 120.973216,
+      "description": "PAM TODA"
+    },
+    {
+      "id": "toda_pam_terminal",
+      "name": "Terminal",
+      "lat": 14.290463,
+      "lng": 120.97741,
+      "description": "PAM TODA"
+    },
+    {
+      "id": "toda_pam_gawad",
+      "name": "Drop-off Gawad Kalinga",
+      "lat": 14.290704,
+      "lng": 120.978996,
+      "description": "PAM TODA"
+    },
+    {
+      "id": "toda_troddac_gate2",
+      "name": "From Gate 2",
+      "lat": 14.319439,
+      "lng": 120.940787,
+      "description": "TRODDAC TODA"
+    },
+    {
+      "id": "toda_troddac_gate1",
+      "name": "Gate 1",
+      "lat": 14.320872,
+      "lng": 120.939664,
+      "description": "TRODDAC TODA"
+    },
+    {
+      "id": "toda_troddac_placido",
+      "name": "Placido Campos",
+      "lat": 14.325561,
+      "lng": 120.936428,
+      "description": "TRODDAC TODA"
+    },
+    {
+      "id": "toda_troddac_waltermart",
+      "name": "Terminal Waltermart",
+      "lat": 14.32578,
+      "lng": 120.940723,
+      "description": "TRODDAC TODA"
+    },
+    {
+      "id": "toda_troddac_dano",
+      "name": "Terminal Dano",
+      "lat": 14.322377,
+      "lng": 120.941471,
+      "description": "TRODDAC TODA"
+    },
+    {
+      "id": "toda_ssvrm_proposed",
+      "name": "Proposed Terminal SSVRM",
+      "lat": 14.311204,
+      "lng": 120.948521,
+      "description": "SSVRM TODA"
+    },
+    {
+      "id": "toda_ssvrm_terminal",
+      "name": "SSVRM Terminal",
+      "lat": 14.313295,
+      "lng": 120.947618,
+      "description": "SSVRM TODA"
+    },
+    {
+      "id": "toda_ssdgc_terminal",
+      "name": "Terminal SSDGC",
+      "lat": 14.350859,
+      "lng": 120.938931,
+      "description": "SSDGC TODA"
+    },
+    {
+      "id": "toda_ssdgc_secondary",
+      "name": "Terminal",
+      "lat": 14.353374,
+      "lng": 120.980029,
+      "description": "SSDGC TODA"
+    },
+    {
+      "id": "toda_smchc_terminal",
+      "name": "Terminal",
+      "lat": 14.344856,
+      "lng": 120.965335,
+      "description": "SMCHC TODA"
+    },
+    {
+      "id": "toda_smchc_smc",
+      "name": "Start PT. From SMC",
+      "lat": 14.350242,
+      "lng": 120.973044,
+      "description": "SMCHC TODA"
+    },
+    {
+      "id": "toda_smchc_school",
+      "name": "Salawag Elementary School",
+      "lat": 14.353692,
+      "lng": 120.981101,
+      "description": "SMCHC TODA"
+    },
+    {
+      "id": "toda_smchc_dropoff",
+      "name": "Salawag Drop-off",
+      "lat": 14.353958,
+      "lng": 120.981133,
+      "description": "SMCHC TODA"
+    },
+    {
+      "id": "toda_samico_aguinaldo",
+      "name": "Salitran to Southfield Crossing Aguinaldo Hi-way",
+      "lat": 14.350414,
+      "lng": 120.937513,
+      "description": "SAMICO TODA"
+    },
+    {
+      "id": "toda_samico_terminal",
+      "name": "Salitran to Southfield Route Terminal",
+      "lat": 14.350498,
+      "lng": 120.938579,
+      "description": "SAMICO TODA"
+    },
+    {
+      "id": "toda_patoda_technopark",
+      "name": "Dasmarinas Technopark",
+      "lat": 14.286201,
+      "lng": 120.992642,
+      "description": "PATODA TODA"
+    },
+    {
+      "id": "toda_patoda_terminal",
+      "name": "PATODA Terminal",
+      "lat": 14.287907,
+      "lng": 120.988014,
+      "description": "PATODA TODA"
+    },
+    {
+      "id": "toda_patoda_paliparan1",
+      "name": "From Paliparan 2",
+      "lat": 14.305959,
+      "lng": 120.992362,
+      "description": "PATODA TODA"
+    },
+    {
+      "id": "toda_patoda_paliparan2",
+      "name": "Paliparan 2",
+      "lat": 14.306039,
+      "lng": 120.992745,
+      "description": "PATODA TODA"
+    },
+    {
+      "id": "toda_paliparan1_technopark",
+      "name": "Paliparan to Technopark",
+      "lat": 14.286139,
+      "lng": 120.992609,
+      "description": "PALIPARAN1 TODA"
+    },
+    {
+      "id": "toda_paliparan1_terminal",
+      "name": "Terminal Paliparan",
+      "lat": 14.28806,
+      "lng": 120.986774,
+      "description": "PALIPARAN1 TODA"
+    },
+    {
+      "id": "toda_paliparan1_sanmarino",
+      "name": "San Marino Square",
+      "lat": 14.295036,
+      "lng": 120.988188,
+      "description": "PALIPARAN1 TODA"
+    },
+    {
+      "id": "toda_win_terminal",
+      "name": "Terminal WINTODA",
+      "lat": 14.326772,
+      "lng": 120.961378,
+      "description": "WIN TODA"
+    },
+    {
+      "id": "toda_wes_terminal",
+      "name": "Terminal",
+      "lat": 14.325556,
+      "lng": 120.934504,
+      "description": "WES TODA"
+    },
+    {
+      "id": "toda_wes_chrv",
+      "name": "CHRV Terminal",
+      "lat": 14.315945,
+      "lng": 120.931628,
+      "description": "WES TODA"
+    },
+    {
+      "id": "toda_wes_greenbreeze",
+      "name": "To Greenbreeze",
+      "lat": 14.313333,
+      "lng": 120.934955,
+      "description": "WES TODA"
+    },
+    {
+      "id": "toda_wes_west",
+      "name": "WESTODA Terminal",
+      "lat": 14.307345,
+      "lng": 120.939109,
+      "description": "WES TODA"
+    },
+    {
+      "id": "toda_v1_christina",
+      "name": "STA. Cristina Elementary School",
+      "lat": 14.322281,
+      "lng": 120.971229,
+      "description": "V1 TODA"
+    },
+    {
+      "id": "toda_v1_sansimon",
+      "name": "San Simon High School",
+      "lat": 14.321757,
+      "lng": 120.971874,
+      "description": "V1 TODA"
+    },
+    {
+      "id": "toda_v1_dexterville",
+      "name": "Dexterville Terminal",
+      "lat": 14.317743,
+      "lng": 120.972835,
+      "description": "V1 TODA"
+    },
+    {
+      "id": "toda_v1_purok6",
+      "name": "Purok 6 Terminal",
+      "lat": 14.316926,
+      "lng": 120.976841,
+      "description": "V1 TODA"
+    },
+    {
+      "id": "toda_v1_pagasa",
+      "name": "Pag-asa National High School",
+      "lat": 14.314557,
+      "lng": 120.975719,
+      "description": "V1 TODA"
     }
   ],
+  "tricycle_feeder": {
+    "terminal_snap_radius_meters": 350,
+    "residential_vicinity_meters": 1200,
+    "connections": []
+  },
   "routes": [
     {
       "id": "aguinaldo_hwy_jeep",

@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal SSDGC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.938931,
+          14.350859
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.980029,
+          14.353374
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.937475, 14.340917]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Going to Crescent Hills"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.941697, 14.33941]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Going to Amaris SUBD"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.940938, 14.340958]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sunnycrest"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.940646, 14.343191]
+      }
+    }
+  ]
+}

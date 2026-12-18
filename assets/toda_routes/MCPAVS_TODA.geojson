@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "To Paliparan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.981254, 14.319213]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Route Point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.981299, 14.319265]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pintong Gubat"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.984539, 14.322144]
+      }
+    }
+  ]
+}

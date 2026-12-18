@@ -1,0 +1,18 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal WINTODA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.961378,
+          14.326772
+        ]
+      }
+    }
+  ]
+}

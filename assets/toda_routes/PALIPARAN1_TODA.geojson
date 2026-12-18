@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Paliparan to Technopark"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.992609,
+          14.286139
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal Paliparan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.986774,
+          14.28806
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Marino Square"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.988188,
+          14.295036
+        ]
+      }
+    }
+  ]
+}

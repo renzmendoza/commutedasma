@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.934504,
+          14.325556
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "CHRV Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.931628,
+          14.315945
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "To Greenbreeze"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.934955,
+          14.313333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "WESTODA Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.939109,
+          14.307345
+        ]
+      }
+    }
+  ]
+}

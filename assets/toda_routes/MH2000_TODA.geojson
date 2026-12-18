@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Paliparan 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.992774, 14.30599]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "From Paliparan 2 to MH2000"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.992771, 14.306037]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.992006, 14.306835]
+      }
+    }
+  ]
+}

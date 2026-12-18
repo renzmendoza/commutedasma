@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "From Gate 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.940787,
+          14.319439
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Gate 1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.939664,
+          14.320872
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Placido Campos"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.936428,
+          14.325561
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal Waltermart"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.940723,
+          14.32578
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal Dano"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.941471,
+          14.322377
+        ]
+      }
+    }
+  ]
+}

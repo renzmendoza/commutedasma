@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Langkaan Road"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.938688, 14.293317]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "BRGY Hall"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.938664, 14.294114]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "L1 TODA Main Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.938709, 14.294151]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "ICA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.944944, 14.29605]
+      }
+    }
+  ]
+}

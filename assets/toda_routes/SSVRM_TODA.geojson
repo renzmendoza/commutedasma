@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Proposed Terminal SSVRM"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.948521,
+          14.311204
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "SSVRM Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.947618,
+          14.313295
+        ]
+      }
+    }
+  ]
+}

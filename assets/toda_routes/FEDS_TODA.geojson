@@ -1,0 +1,95 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "University Hills"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.968862, 14.308832]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Luzvminda 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.970017, 14.310634]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "PAG ASA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.976461, 14.315935]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Nicolas 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.973021, 14.317902]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.963609, 14.317092]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Area-E Talipapa"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.95798, 14.315602]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Lorenzo 2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.958002, 14.312695]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Lorenzo 1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.959658, 14.311785]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Luis 1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.962619, 14.311999]
+      }
+    }
+  ]
+}

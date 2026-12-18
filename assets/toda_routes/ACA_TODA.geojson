@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal_ACA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.970901, 14.323039]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Burol 3"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.967955, 14.324699]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "School Dropoff"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.971356, 14.322238]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tierra Verde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.972381, 14.321571]
+      }
+    }
+  ]
+}

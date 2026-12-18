@@ -41,6 +41,10 @@ class _RouteLoadingScreenState extends State<RouteLoadingScreen> {
       widget.toPoint,
       passengerType: PassengerFareType.regular,
     );
+    final suggestions = await _routingService.suggestTodaTerminals(
+      widget.fromPoint,
+      widget.toPoint,
+    );
 
     if (mounted) {
       Navigator.of(context).pushReplacement(
@@ -51,6 +55,7 @@ class _RouteLoadingScreenState extends State<RouteLoadingScreen> {
             fromName: widget.fromName,
             toName: widget.toName,
             options: options,
+            todaSuggestions: suggestions,
           ),
         ),
       );

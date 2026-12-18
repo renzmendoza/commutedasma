@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "MCDP Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.986305, 14.320055]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pintong Gubat Drop-off"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.984578, 14.322219]
+      }
+    }
+  ]
+}

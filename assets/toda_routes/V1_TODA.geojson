@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "STA. Cristina Elementary School"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.971229,
+          14.322281
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "San Simon High School"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.971874,
+          14.321757
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dexterville Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.972835,
+          14.317743
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Purok 6 Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.976841,
+          14.316926
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pag-asa National High School"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.975719,
+          14.314557
+        ]
+      }
+    }
+  ]
+}

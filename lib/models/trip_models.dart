@@ -46,6 +46,8 @@ class TripLeg {
   final String? paraLabel;
   final String? paraLandmark;
   final bool isEstimatedStreetPath;
+  final String? todaId;
+  final bool fareAvailable;
 
   const TripLeg({
     required this.mode,
@@ -73,6 +75,8 @@ class TripLeg {
     this.paraLabel,
     this.paraLandmark,
     this.isEstimatedStreetPath = false,
+    this.todaId,
+    this.fareAvailable = true,
   });
 
   TripLeg copyWith({
@@ -100,6 +104,8 @@ class TripLeg {
     String? paraLabel,
     String? paraLandmark,
     bool? isEstimatedStreetPath,
+    String? todaId,
+    bool? fareAvailable,
   }) {
     return TripLeg(
       mode: mode,
@@ -129,6 +135,8 @@ class TripLeg {
       paraLandmark: paraLandmark ?? this.paraLandmark,
       isEstimatedStreetPath:
           isEstimatedStreetPath ?? this.isEstimatedStreetPath,
+      todaId: todaId ?? this.todaId,
+      fareAvailable: fareAvailable ?? this.fareAvailable,
     );
   }
 }
@@ -171,6 +179,7 @@ class TripOption {
   }
 
   TripOption copyWith({
+    String? id,
     List<TripLeg>? legs,
     String? category,
     FareBreakdown? fareBreakdown,
@@ -179,7 +188,7 @@ class TripOption {
     List<String>? alternativePlacards,
   }) {
     return TripOption(
-      id: id,
+      id: id ?? this.id,
       legs: legs ?? this.legs,
       category: category ?? this.category,
       fareBreakdown: fareBreakdown ?? this.fareBreakdown,

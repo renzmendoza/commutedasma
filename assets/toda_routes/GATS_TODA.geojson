@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal TUP"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.96533, 14.344981]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "GATS_TODA Terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.954778, 14.336582]
+      }
+    }
+  ]
+}

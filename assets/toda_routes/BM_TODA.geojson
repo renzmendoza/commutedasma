@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal BM_TODA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.954144, 14.323329]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "To Chesterville"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.950003, 14.32759]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Isabel Dropoff"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.948584, 14.326593]
+      }
+    }
+  ]
+}

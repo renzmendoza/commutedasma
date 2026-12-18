@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Terminal Charbel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.96502, 14.2997]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Drop-off PT"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.957915, 14.299938]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Providence Memorial Drop-off"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [120.972173, 14.293128]
+      }
+    }
+  ]
+}

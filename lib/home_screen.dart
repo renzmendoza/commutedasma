@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
@@ -44,11 +45,13 @@ class _HomeScreenState extends State<HomeScreen> {
   TripOption? _selectedOption;
   bool _showResults = false;
   bool _isLoading = false;
+  List<TransitStop> _todaStops = [];
 
   @override
   void initState() {
     super.initState();
     _routingService.init();
+    _loadTodaStops();
     _fromFocus.addListener(() {
       if (_fromFocus.hasFocus) {
         setState(() {
@@ -68,6 +71,84 @@ class _HomeScreenState extends State<HomeScreen> {
 
     _fromController.addListener(_onSearchChanged);
     _toController.addListener(_onSearchChanged);
+  }
+
+  Future<void> _loadTodaStops() async {
+    const fileNames = [
+      'FCIE_TODA.geojson',
+      'CRAFSS_TODA.geojson',
+      'CHARM_TODA.geojson',
+      'BM_TODA.geojson',
+      'ACA_TODA.geojson',
+      'MH2000_TODA.geojson',
+      'MCPAVS_TODA.geojson',
+      'MCDP_TODA.geojson',
+      'LPS_TODA.geojson',
+      'L1_TODA.geojson',
+      'KA_TODA.geojson',
+      'GHS_TODA.geojson',
+      'GATS_TODA.geojson',
+      'FEDS_TODA.geojson',
+      'PAM_TODA.geojson',
+      'TRODDAC.geojson',
+      'SSVRM_TODA.geojson',
+      'SSDGC_TODA.geojson',
+      'SMCHC_TODA.geojson',
+      'SAMICO_TODA.geojson',
+      'PATODA.geojson',
+      'PALIPARAN1_TODA.geojson',
+      'WIN_TODA.geojson',
+      'WES_TODA.geojson',
+      'V1_TODA.geojson',
+    ];
+    final stops = <TransitStop>[];
+
+    for (final fileName in fileNames) {
+      try {
+        final content = await rootBundle.loadString(
+          'assets/toda_routes/$fileName',
+        );
+        final data = json.decode(content) as Map<String, dynamic>;
+        final features = data['features'] as List<dynamic>? ?? const [];
+
+        for (final feature in features) {
+          if (feature is! Map<String, dynamic>) continue;
+          final properties = feature['properties'];
+          final geometry = feature['geometry'];
+          if (properties is! Map<String, dynamic> ||
+              geometry is! Map<String, dynamic>) {
+            continue;
+          }
+
+          final coordinates = geometry['coordinates'];
+          final name = properties['name'];
+          if (coordinates is! List ||
+              coordinates.length < 2 ||
+              name is! String ||
+              geometry['type'] != 'Point') {
+            continue;
+          }
+
+          final longitude = (coordinates[0] as num).toDouble();
+          final latitude = (coordinates[1] as num).toDouble();
+          final organization = fileName.replaceAll('_TODA.geojson', '');
+          stops.add(
+            TransitStop(
+              id: 'toda_${organization.toLowerCase()}_${stops.length}',
+              name: name,
+              location: LatLng(latitude, longitude),
+              description: '$organization TODA',
+            ),
+          );
+        }
+      } catch (error) {
+        debugPrint('Unable to load TODA GeoJSON "$fileName": $error');
+      }
+    }
+
+    if (mounted) {
+      setState(() => _todaStops = stops);
+    }
   }
 
   @override
@@ -334,6 +415,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               MarkerLayer(
                 markers: [
+                  ..._todaStops.map(
+                    (stop) => Marker(
+                      point: stop.location,
+                      width: 44,
+                      height: 44,
+                      child: Tooltip(
+                        message: '${stop.description}: ${stop.name}',
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.orange,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.25),
+                                blurRadius: 4,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.local_taxi,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   if (_fromLatLng != null)
                     Marker(
                       point: _fromLatLng!,

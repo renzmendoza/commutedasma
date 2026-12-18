@@ -143,6 +143,52 @@ class RouteResultCard extends StatelessWidget {
       );
     }
 
+    if (leg.mode == TransitMode.tricycle) {
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.orange.shade700),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_taxi,
+                  size: 18,
+                  color: Colors.deepOrange,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    leg.todaId == null
+                        ? 'Tricycle / TODA'
+                        : '${leg.todaId!.toUpperCase()} TODA',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Text(
+                  leg.fareAvailable ? '₱${leg.fare}' : 'Fare not available',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Text('${leg.fromName} → ${leg.toName}'),
+            const SizedBox(height: 3),
+            Text(
+              '${leg.distanceKm.toStringAsFixed(1)} km  •  ${leg.estimatedTimeMin} min',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ],
+        ),
+      );
+    }
+
     final routeDescription = [
       if (leg.origin != null && leg.destination != null)
         '${leg.origin} → ${leg.destination}',
