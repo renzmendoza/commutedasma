@@ -647,8 +647,10 @@
   ],
   "tricycle_feeder": {
     "terminal_snap_radius_meters": 350,
+    "origin_terminal_radius_meters": 500,
     "residential_vicinity_meters": 1200,
-    "connections": []
+    "connections": [],
+    "allowed_toda_pairs": []
   },
   "routes": [
     {

@@ -16,6 +16,7 @@ class RoutingService {
     LatLng from,
     LatLng to, {
     PassengerFareType passengerType = PassengerFareType.regular,
+    double? destinationMaxVicinityMeters,
   }) async {
     await init();
     final jeepneyOptions = await _jeepneyRoutingService.findJeepneyRoutes(
@@ -23,7 +24,12 @@ class RoutingService {
       to,
       passengerType: passengerType,
     );
-    return _todaFeederService.addFeeders(from, to, jeepneyOptions);
+    return _todaFeederService.addFeeders(
+      from,
+      to,
+      jeepneyOptions,
+      destinationMaxVicinityMeters: destinationMaxVicinityMeters,
+    );
   }
 
   Future<List<TodaSuggestion>> suggestTodaTerminals(

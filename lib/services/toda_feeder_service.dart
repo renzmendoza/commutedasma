@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,8 @@ import 'package:latlong2/latlong.dart';
 
 import '../models/transit_models.dart';
 import '../models/trip_models.dart';
+import 'route_geometry.dart';
+import 'walking_route_service.dart';
 
 class TodaFeederService {
   static const _terminalAssetFiles = [
@@ -36,48 +39,97 @@ class TodaFeederService {
     'V1_TODA.geojson',
   ];
 
-  final List<_TodaPoint> _points = [];
-  final List<_TodaConnection> _connections = [];
-  double terminalSnapRadiusMeters = 350;
-  double residentialVicinityMeters = 1200;
-  bool _initialized = false;
+  static const _minimumTerminalHopMeters = 300.0;
+  static const _maximumTerminalHopMeters = 3500.0;
+  static const _minimumUsefulWalkMeters = 300.0;
+  static const _mappedRouteSnapMeters = 50.0;
 
-  Future<void> init() async {
-    if (_initialized) return;
-    await _loadConnections();
-    await _loadPoints();
-    _initialized = true;
+  final WalkingRouteService _walkingRouteService;
+  final AssetBundle _assetBundle;
+  final List<_TodaPoint> _points = [];
+  final List<_TodaLine> _lines = [];
+  final List<_TodaConnection> _connections = [];
+  final Set<String> _allowedTodaPairs = {};
+
+  double terminalSnapRadiusMeters = 350;
+  double originTerminalRadiusMeters = 500;
+  double residentialVicinityMeters = 1200;
+  double tricycleBaseFare = 20;
+  double tricycleBaseDistanceKm = 1;
+  double tricycleSucceedingRatePerKm = 5;
+  Future<void>? _initialization;
+
+  TodaFeederService({
+    WalkingRouteService? walkingRouteService,
+    AssetBundle? assetBundle,
+  }) : _walkingRouteService =
+           walkingRouteService ?? WalkingRouteService.shared,
+       _assetBundle = assetBundle ?? rootBundle;
+
+  Future<void> init() => _initialization ??= _loadData();
+
+  Future<void> _loadData() async {
+    await _loadConfiguration();
+    await _loadTerminals();
   }
 
-  Future<void> _loadConnections() async {
+  Future<void> _loadConfiguration() async {
     try {
-      final content = await rootBundle.loadString(
+      final content = await _assetBundle.loadString(
         'assets/data/dasma_transit_data.json',
       );
       final data = json.decode(content) as Map<String, dynamic>;
       final config = data['tricycle_feeder'];
-      if (config is! Map<String, dynamic>) return;
-      terminalSnapRadiusMeters =
-          (config['terminal_snap_radius_meters'] as num?)?.toDouble() ??
-          terminalSnapRadiusMeters;
-      residentialVicinityMeters =
-          (config['residential_vicinity_meters'] as num?)?.toDouble() ??
-          residentialVicinityMeters;
-      for (final raw in config['connections'] as List<dynamic>? ?? const []) {
-        if (raw is Map<String, dynamic>) {
-          _connections.add(_TodaConnection.fromJson(raw));
+      if (config is Map<String, dynamic>) {
+        terminalSnapRadiusMeters =
+            (config['terminal_snap_radius_meters'] as num?)?.toDouble() ??
+            terminalSnapRadiusMeters;
+        originTerminalRadiusMeters =
+            (config['origin_terminal_radius_meters'] as num?)?.toDouble() ??
+            originTerminalRadiusMeters;
+        residentialVicinityMeters =
+            (config['residential_vicinity_meters'] as num?)?.toDouble() ??
+            residentialVicinityMeters;
+        for (final raw in config['connections'] as List<dynamic>? ?? const []) {
+          if (raw is Map<String, dynamic>) {
+            _connections.add(_TodaConnection.fromJson(raw));
+          }
         }
+        for (final raw
+            in config['allowed_toda_pairs'] as List<dynamic>? ?? const []) {
+          if (raw is List &&
+              raw.length >= 2 &&
+              raw[0] is String &&
+              raw[1] is String) {
+            _allowedTodaPairs.add(_pairKey(raw[0] as String, raw[1] as String));
+          }
+        }
+      }
+
+      final fareRules = data['fare_rules'];
+      final tricycleFare = fareRules is Map<String, dynamic>
+          ? fareRules['tricycle']
+          : null;
+      if (tricycleFare is Map<String, dynamic>) {
+        tricycleBaseFare =
+            (tricycleFare['base_fare'] as num?)?.toDouble() ?? tricycleBaseFare;
+        tricycleBaseDistanceKm =
+            (tricycleFare['base_distance'] as num?)?.toDouble() ??
+            tricycleBaseDistanceKm;
+        tricycleSucceedingRatePerKm =
+            (tricycleFare['per_km'] as num?)?.toDouble() ??
+            tricycleSucceedingRatePerKm;
       }
     } catch (error) {
       debugPrint('Unable to load TODA feeder configuration: $error');
     }
   }
 
-  Future<void> _loadPoints() async {
+  Future<void> _loadTerminals() async {
     for (final fileName in _terminalAssetFiles) {
       try {
-        final content = await rootBundle.loadString(
-          'assets/toda_routes/$fileName',
+        final content = await _assetBundle.loadString(
+          'assets/toda_terminal_points/$fileName',
         );
         final data = json.decode(content) as Map<String, dynamic>;
         for (final raw in data['features'] as List<dynamic>? ?? const []) {
@@ -88,22 +140,39 @@ class TodaFeederService {
               geometry is! Map<String, dynamic>) {
             continue;
           }
+          final todaId =
+              (properties['toda_id'] as String?) ?? _todaId(fileName);
           final coordinates = geometry['coordinates'];
-          final name = properties['name'];
           if (geometry['type'] == 'Point' &&
               coordinates is List &&
               coordinates.length >= 2 &&
-              name is String) {
+              coordinates[0] is num &&
+              coordinates[1] is num &&
+              properties['name'] is String) {
             _points.add(
               _TodaPoint(
-                todaId: _todaId(fileName),
-                name: name,
+                todaId: todaId.toLowerCase(),
+                name: properties['name'] as String,
                 location: LatLng(
                   (coordinates[1] as num).toDouble(),
                   (coordinates[0] as num).toDouble(),
                 ),
               ),
             );
+          } else if (geometry['type'] == 'LineString' && coordinates is List) {
+            final path = _decodePath(coordinates);
+            if (path.length >= 2) {
+              _lines.add(_TodaLine(todaId: todaId.toLowerCase(), path: path));
+            }
+          } else if (geometry['type'] == 'MultiLineString' &&
+              coordinates is List) {
+            for (final rawLine in coordinates) {
+              if (rawLine is! List) continue;
+              final path = _decodePath(rawLine);
+              if (path.length >= 2) {
+                _lines.add(_TodaLine(todaId: todaId.toLowerCase(), path: path));
+              }
+            }
           }
         }
       } catch (error) {
@@ -112,95 +181,63 @@ class TodaFeederService {
     }
   }
 
+  List<LatLng> _decodePath(List<dynamic> coordinates) {
+    final points = <LatLng>[];
+    for (final coordinate in coordinates) {
+      if (coordinate is! List ||
+          coordinate.length < 2 ||
+          coordinate[0] is! num ||
+          coordinate[1] is! num) {
+        return const [];
+      }
+      points.add(
+        LatLng(
+          (coordinate[1] as num).toDouble(),
+          (coordinate[0] as num).toDouble(),
+        ),
+      );
+    }
+    return points;
+  }
+
   Future<List<TripOption>> addFeeders(
     LatLng from,
     LatLng to,
-    List<TripOption> jeepneyOptions,
-  ) async {
+    List<TripOption> jeepneyOptions, {
+    double? destinationMaxVicinityMeters,
+  }) async {
     await init();
-    if (_connections.isEmpty) return jeepneyOptions;
-
+    final vicinity = destinationMaxVicinityMeters ?? residentialVicinityMeters;
     final candidates = <TripOption>[...jeepneyOptions];
-    for (final option in jeepneyOptions) {
-      for (final connection in _connections) {
-        final jeepneyLeg = option.legs.cast<TripLeg>().lastWhere(
-          (leg) =>
-              leg.mode == TransitMode.jeepney &&
-              (leg.routeId == connection.jeepneyRouteId ||
-                  leg.placard == connection.jeepneyRouteId),
-          orElse: () => const TripLeg(
-            mode: TransitMode.walk,
-            fromName: '',
-            toName: '',
-            instruction: '',
-            path: [],
-            distanceKm: 0,
-            estimatedTimeMin: 0,
-            fare: 0,
-          ),
-        );
-        if (jeepneyLeg.routeId == null && jeepneyLeg.placard == null) continue;
+    final integratedOptions = <Future<TripOption>>[];
 
-        final transferPoint = _points.where(
-          (point) =>
-              point.todaId == connection.todaId &&
-              point.name == connection.pointName,
-        );
-        if (transferPoint.isEmpty) continue;
-        final point = transferPoint.first;
-
-        final supportsFirst =
-            connection.direction == 'first' || connection.direction == 'both';
-        final supportsLast =
-            connection.direction == 'last' || connection.direction == 'both';
-
-        final originDistance = const Distance().as(
-          LengthUnit.Meter,
-          from,
-          point.location,
-        );
-        final destinationDistance = const Distance().as(
-          LengthUnit.Meter,
-          to,
-          point.location,
-        );
-        final originVicinity =
-            connection.originVicinityMeters ?? residentialVicinityMeters;
-        final destinationVicinity =
-            connection.destinationVicinityMeters ?? residentialVicinityMeters;
-
-        final hasFirst =
-            supportsFirst &&
-            originDistance <= originVicinity &&
-            _distanceToLeg(point.location, jeepneyLeg) <=
-                terminalSnapRadiusMeters;
-        final hasLast =
-            supportsLast &&
-            destinationDistance <= destinationVicinity &&
-            _distanceToLeg(
-                  point.location,
-                  option.legs
-                      .where((leg) => leg.mode == TransitMode.jeepney)
-                      .last,
-                ) <=
-                terminalSnapRadiusMeters;
-
-        if (!hasFirst && !hasLast) continue;
-        candidates.add(
-          _combineOption(
-            option,
-            from,
-            to,
-            connection,
-            point,
-            hasFirst,
-            hasLast,
-          ),
-        );
+    for (final option in jeepneyOptions.where(
+      (option) => option.legs.any((leg) => leg.mode == TransitMode.jeepney),
+    )) {
+      final firstCandidates = _firstMileCandidates(from, option);
+      final lastCandidates = _lastMileCandidates(to, option, vicinity);
+      for (final first in <_TodaPoint?>[null, ...firstCandidates]) {
+        for (final last in <_TodaPoint?>[null, ...lastCandidates]) {
+          if (first == null && last == null) continue;
+          integratedOptions.add(
+            _integrateWithJeepney(from, to, option, first, last),
+          );
+        }
       }
     }
+    candidates.addAll(await Future.wait(integratedOptions));
+
+    candidates.addAll(
+      await _terminalHopOptions(
+        from,
+        to,
+        vicinity,
+        jeepneyOptions.firstOrNull?.fareBreakdown.passengerType ??
+            PassengerFareType.regular,
+      ),
+    );
     candidates.sort(_compare);
-    return _deduplicate(candidates).take(4).toList();
+    return _selectOptions(_deduplicate(candidates));
   }
 
   Future<List<TodaSuggestion>> suggestTerminals(
@@ -238,8 +275,7 @@ class TodaFeederService {
         to,
         point.location,
       );
-      final hasNearbyJeepney = jeepneyDistance <= 1000;
-      if (!hasNearbyJeepney) continue;
+      if (jeepneyDistance > 1000) continue;
 
       final originSuitable = originMeters <= residentialVicinityMeters;
       final destinationSuitable =
@@ -291,148 +327,496 @@ class TodaFeederService {
     return candidates.take(8).toList();
   }
 
-  double _distanceToLeg(LatLng point, TripLeg leg) {
-    final path = leg.routePath ?? leg.path;
-    if (path.isEmpty) return double.infinity;
-    var nearest = double.infinity;
-    for (final coordinate in path) {
-      final distance = const Distance().as(LengthUnit.Meter, point, coordinate);
-      if (distance < nearest) nearest = distance;
+  List<_TodaPoint> _firstMileCandidates(LatLng from, TripOption option) {
+    final rideIndex = option.legs.indexWhere(
+      (leg) => leg.mode == TransitMode.jeepney,
+    );
+    if (rideIndex < 0) return const [];
+    final initialWalk = _originWalkIndex(option, rideIndex);
+    if (initialWalk >= 0 &&
+        option.legs[initialWalk].distanceKm * 1000 < _minimumUsefulWalkMeters) {
+      return const [];
     }
-    return nearest;
+    final boardingPoint = option.legs[rideIndex].path.firstOrNull;
+    if (boardingPoint == null) return const [];
+
+    final candidates = <({_TodaPoint point, double score})>[];
+    for (final point in _points) {
+      final originMeters = _distanceBetween(from, point.location);
+      final boardingMeters = _distanceBetween(point.location, boardingPoint);
+      if (originMeters > originTerminalRadiusMeters ||
+          boardingMeters > terminalSnapRadiusMeters) {
+        continue;
+      }
+      candidates.add((point: point, score: originMeters + boardingMeters));
+    }
+    candidates.sort((a, b) => a.score.compareTo(b.score));
+    return candidates.take(2).map((candidate) => candidate.point).toList();
   }
 
-  TripOption _combineOption(
-    TripOption base,
+  List<_TodaPoint> _lastMileCandidates(
+    LatLng to,
+    TripOption option,
+    double vicinity,
+  ) {
+    final rideIndex = option.legs.lastIndexWhere(
+      (leg) => leg.mode == TransitMode.jeepney,
+    );
+    if (rideIndex < 0) return const [];
+    final finalWalk = _destinationWalkIndex(option, rideIndex);
+    if (finalWalk >= 0 &&
+        option.legs[finalWalk].distanceKm * 1000 < _minimumUsefulWalkMeters) {
+      return const [];
+    }
+    final ride = option.legs[rideIndex];
+    final alightingPoint = ride.paraPoint ?? ride.path.lastOrNull;
+    if (alightingPoint == null) return const [];
+
+    final candidates = <({_TodaPoint point, double score})>[];
+    for (final point in _points) {
+      final destinationMeters = _distanceBetween(to, point.location);
+      final alightingMeters = _distanceBetween(point.location, alightingPoint);
+      if (destinationMeters > vicinity ||
+          alightingMeters > terminalSnapRadiusMeters) {
+        continue;
+      }
+      candidates.add((
+        point: point,
+        score: destinationMeters + alightingMeters,
+      ));
+    }
+    candidates.sort((a, b) => a.score.compareTo(b.score));
+    return candidates.take(2).map((candidate) => candidate.point).toList();
+  }
+
+  Future<TripOption> _integrateWithJeepney(
     LatLng from,
     LatLng to,
-    _TodaConnection connection,
-    _TodaPoint point,
-    bool hasFirst,
-    bool hasLast,
-  ) {
-    final legs = <TripLeg>[];
-    if (hasFirst) {
-      final boarding = base.legs
-          .where((leg) => leg.mode == TransitMode.jeepney)
-          .first;
-      final boardingPoint = (boarding.routePath ?? boarding.path)
-          .fold<_PointDistance?>(null, (nearest, coordinate) {
-            final distance = const Distance().as(
-              LengthUnit.Meter,
-              point.location,
-              coordinate,
-            );
-            if (nearest == null || distance < nearest.distance) {
-              return _PointDistance(coordinate, distance);
-            }
-            return nearest;
-          });
-      final boardingLocation = boardingPoint?.point ?? point.location;
-      legs.add(
-        _tricycleLeg(
-          from,
-          point.location,
-          'Residential origin',
-          '${point.name} pickup',
-          point,
-        ),
+    TripOption base,
+    _TodaPoint? firstTerminal,
+    _TodaPoint? lastTerminal,
+  ) async {
+    final legs = [...base.legs];
+    final firstRideIndex = legs.indexWhere(
+      (leg) => leg.mode == TransitMode.jeepney,
+    );
+    final initialWalkIndex = _originWalkIndex(base, firstRideIndex);
+    final finalRideIndex = base.legs.lastIndexWhere(
+      (leg) => leg.mode == TransitMode.jeepney,
+    );
+    final finalWalkIndex = _destinationWalkIndex(base, finalRideIndex);
+    var firstFeederTime = 0;
+    var lastFeederTime = 0;
+    var firstFeederFare = 0;
+    var lastFeederFare = 0;
+
+    if (firstTerminal != null) {
+      final boardingPoint = base.legs[firstRideIndex].path.first;
+      final feeder = await _createTricycleLeg(
+        from,
+        firstTerminal.location,
+        boardingPoint,
+        'Origin',
+        '${base.legs[firstRideIndex].placard ?? 'Jeepney'} boarding point',
+        firstTerminal,
+        isFeeder: true,
+        feederInstruction:
+            'Tricycle Feeder from your origin via ${firstTerminal.name} '
+            'to the ${base.legs[firstRideIndex].placard ?? 'jeepney'} '
+            'boarding point',
       );
-      legs.add(
-        _walkLeg(
-          point.location,
-          boardingLocation,
-          '${point.name} pickup',
-          'Jeepney boarding point',
-        ),
+      if (initialWalkIndex >= 0) {
+        legs.removeAt(initialWalkIndex);
+      }
+      final rideIndexAfterRemoval = legs.indexWhere(
+        (leg) => leg.mode == TransitMode.jeepney,
       );
-    }
-    legs.addAll(base.legs);
-    if (hasLast) {
-      final dropoff = base.legs
-          .where((leg) => leg.mode == TransitMode.jeepney)
-          .last;
-      legs.add(
-        _walkLeg(
-          (dropoff.paraPoint ?? dropoff.path.last),
-          point.location,
-          'Jeepney drop-off',
-          point.name,
-        ),
-      );
-      legs.add(
-        _tricycleLeg(
-          point.location,
-          to,
-          point.name,
-          'Residential destination',
-          point,
-        ),
-      );
+      legs.insert(rideIndexAfterRemoval, feeder);
+      firstFeederTime = feeder.estimatedTimeMin;
+      firstFeederFare = feeder.fare;
     }
 
-    final tricycleLegs = legs
-        .where((leg) => leg.mode == TransitMode.tricycle)
-        .length;
-    final transferCount =
-        base.transferCount + (hasFirst ? 1 : 0) + (hasLast ? 1 : 0);
-    final tricycleTime = legs
-        .where((leg) => leg.mode == TransitMode.tricycle)
-        .fold<int>(0, (sum, leg) => sum + leg.estimatedTimeMin);
-    final walkingTime = legs
-        .where((leg) => leg.mode == TransitMode.walk)
-        .fold<int>(0, (sum, leg) => sum + leg.estimatedTimeMin);
-    final totalTime = base.totalTimeMin + tricycleTime + walkingTime;
+    if (lastTerminal != null) {
+      final ride = base.legs[finalRideIndex];
+      final feeder = await _createTricycleLeg(
+        ride.paraPoint ?? ride.path.last,
+        lastTerminal.location,
+        to,
+        ride.toName,
+        'Destination',
+        lastTerminal,
+        isFeeder: true,
+        feederInstruction:
+            'Tricycle Feeder from the jeepney drop-off via '
+            '${lastTerminal.name} to your destination',
+      );
+      if (finalWalkIndex >= 0) {
+        legs.removeWhere((leg) => identical(leg, base.legs[finalWalkIndex]));
+      }
+      final rideIndexAfterRemoval = legs.lastIndexWhere(
+        (leg) => leg.mode == TransitMode.jeepney,
+      );
+      legs.insert(rideIndexAfterRemoval + 1, feeder);
+      lastFeederTime = feeder.estimatedTimeMin;
+      lastFeederFare = feeder.fare;
+    }
+
+    final removedWalkTime =
+        (firstTerminal != null && initialWalkIndex >= 0
+            ? base.legs[initialWalkIndex].estimatedTimeMin
+            : 0) +
+        (lastTerminal != null && finalWalkIndex >= 0
+            ? base.legs[finalWalkIndex].estimatedTimeMin
+            : 0);
+    final addedTransfers =
+        (firstTerminal == null ? 0 : 1) + (lastTerminal == null ? 0 : 1);
+    final addedFare = firstFeederFare + lastFeederFare;
+    final fareBreakdown = base.fareBreakdown.copyWith(
+      totalFare: base.totalFare + addedFare,
+      regularTotalFare: base.fareBreakdown.regularTotalFare + addedFare,
+      discountedTotalFare: base.fareBreakdown.discountedTotalFare + addedFare,
+    );
+    final routeModes = <TransitMode>[];
+    for (final leg in legs) {
+      if (leg.mode == TransitMode.walk) continue;
+      if (routeModes.isEmpty || routeModes.last != leg.mode) {
+        routeModes.add(leg.mode);
+      }
+    }
+    final category = routeModes
+        .map((mode) => mode == TransitMode.tricycle ? 'Tricycle' : 'Jeepney')
+        .join(' + ');
+
     return base.copyWith(
-      id: 'TODA_${connection.todaId}_${base.id}',
+      id:
+          '${base.id}_TODA_${firstTerminal?.todaId ?? 'none'}_'
+          '${lastTerminal?.todaId ?? 'none'}_'
+          '${firstTerminal?.name ?? 'none'}_${lastTerminal?.name ?? 'none'}',
       legs: legs,
-      category: tricycleLegs == 2
-          ? 'Tricycle + Jeepney + Tricycle'
-          : hasFirst
-          ? 'Tricycle + Jeepney'
-          : 'Jeepney + Tricycle',
-      totalTimeMin: totalTime,
-      transferCount: transferCount,
+      category: category,
+      fareBreakdown: fareBreakdown,
+      totalTimeMin:
+          base.totalTimeMin -
+          removedWalkTime +
+          firstFeederTime +
+          lastFeederTime +
+          addedTransfers * 6,
+      transferCount: base.transferCount + addedTransfers,
     );
   }
 
-  TripLeg _tricycleLeg(
+  Future<List<TripOption>> _terminalHopOptions(
     LatLng from,
+    LatLng to,
+    double vicinity,
+    PassengerFareType passengerType,
+  ) async {
+    final origins =
+        _points
+            .map(
+              (point) => (
+                point: point,
+                distance: _distanceBetween(from, point.location),
+              ),
+            )
+            .where((entry) => entry.distance <= originTerminalRadiusMeters)
+            .toList()
+          ..sort((a, b) => a.distance.compareTo(b.distance));
+    final destinations =
+        _points
+            .map(
+              (point) => (
+                point: point,
+                distance: _distanceBetween(to, point.location),
+              ),
+            )
+            .where((entry) => entry.distance <= vicinity)
+            .toList()
+          ..sort((a, b) => a.distance.compareTo(b.distance));
+
+    final pairs =
+        <({_TodaPoint origin, _TodaPoint destination, double score})>[];
+    for (final origin in origins.take(5)) {
+      for (final destination in destinations.take(8)) {
+        if (origin.point.location == destination.point.location ||
+            !_canConnectToda(origin.point.todaId, destination.point.todaId)) {
+          continue;
+        }
+        final hopMeters = _distanceBetween(
+          origin.point.location,
+          destination.point.location,
+        );
+        if (hopMeters < _minimumTerminalHopMeters ||
+            hopMeters > _maximumTerminalHopMeters) {
+          continue;
+        }
+        pairs.add((
+          origin: origin.point,
+          destination: destination.point,
+          score: origin.distance + destination.distance + hopMeters,
+        ));
+      }
+    }
+    pairs.sort((a, b) => a.score.compareTo(b.score));
+
+    final options = <TripOption>[];
+    for (final pair in pairs.take(3)) {
+      options.add(
+        await _buildTerminalHopOption(
+          from,
+          to,
+          pair.origin,
+          pair.destination,
+          passengerType,
+        ),
+      );
+    }
+    return options;
+  }
+
+  Future<TripOption> _buildTerminalHopOption(
+    LatLng from,
+    LatLng to,
+    _TodaPoint originTerminal,
+    _TodaPoint destinationTerminal,
+    PassengerFareType passengerType,
+  ) async {
+    final legs = <TripLeg>[];
+    if (_distanceBetween(from, originTerminal.location) > 5) {
+      legs.add(
+        await _createTricycleLeg(
+          from,
+          originTerminal.location,
+          originTerminal.location,
+          'Origin',
+          originTerminal.name,
+          originTerminal,
+          isFeeder: true,
+          feederInstruction:
+              'Tricycle Feeder to ${originTerminal.name} terminal',
+        ),
+      );
+    }
+    legs.add(
+      await _createTricycleLeg(
+        originTerminal.location,
+        originTerminal.location,
+        destinationTerminal.location,
+        originTerminal.name,
+        destinationTerminal.name,
+        originTerminal,
+        isFeeder: false,
+        feederInstruction:
+            'Tricycle between ${originTerminal.todaId.toUpperCase()} TODA '
+            'terminals',
+      ),
+    );
+    if (_distanceBetween(destinationTerminal.location, to) > 5) {
+      legs.add(
+        await _createTricycleLeg(
+          destinationTerminal.location,
+          destinationTerminal.location,
+          to,
+          destinationTerminal.name,
+          'Destination',
+          destinationTerminal,
+          isFeeder: true,
+          feederInstruction:
+              'Tricycle Feeder from ${destinationTerminal.name} to your '
+              'destination',
+        ),
+      );
+    }
+
+    final totalFare = legs.fold<int>(0, (total, leg) => total + leg.fare);
+    final totalTime = legs.fold<int>(
+      0,
+      (total, leg) => total + leg.estimatedTimeMin,
+    );
+    final description = legs
+        .map((leg) => '${leg.todaId}:${leg.fromName}:${leg.toName}')
+        .join('_');
+    return TripOption(
+      id: 'TODA_HOP_$description',
+      legs: legs,
+      category: 'Tricycle only',
+      fareBreakdown: FareBreakdown(
+        totalFare: totalFare,
+        regularTotalFare: totalFare,
+        discountedTotalFare: totalFare,
+        passengerType: passengerType,
+        jeepneyLegFares: const [],
+      ),
+      totalTimeMin: totalTime,
+      transferCount: legs.isEmpty ? 0 : legs.length - 1,
+    );
+  }
+
+  Future<TripLeg> _createTricycleLeg(
+    LatLng from,
+    LatLng via,
     LatLng to,
     String fromName,
     String toName,
-    _TodaPoint point,
-  ) {
-    final meters = const Distance().as(LengthUnit.Meter, from, to);
-    final minutes = (meters / (20 * 1000 / 60)).round();
+    _TodaPoint terminal, {
+    required bool isFeeder,
+    required String feederInstruction,
+  }) async {
+    final first = await _tricycleSegment(from, via, terminal.todaId);
+    final second = await _tricycleSegment(via, to, terminal.todaId);
+    final distanceMeters = first.distanceMeters + second.distanceMeters;
+    final mappedPath = first.isMappedRoute && second.isMappedRoute
+        ? _joinPaths(first.path, second.path)
+        : const <LatLng>[];
+    final isMappedRoute =
+        (first.distanceMeters < 1 || first.isMappedRoute) &&
+        (second.distanceMeters < 1 || second.isMappedRoute) &&
+        mappedPath.length >= 2;
+    final estimated = first.isEstimated || second.isEstimated;
+    final distanceKm = distanceMeters / 1000;
+    final minutes = (distanceMeters / (20 * 1000 / 60)).round();
+    final fare = _calculateTricycleFare(distanceKm);
+    final routeDescription = isMappedRoute
+        ? 'Mapped TODA route'
+        : estimated
+        ? 'Estimated street distance (1.3× detour; no mapped tricycle route)'
+        : 'Street-network distance; no mapped tricycle route shown';
     return TripLeg(
       mode: TransitMode.tricycle,
       fromName: fromName,
       toName: toName,
-      instruction: 'Take ${point.todaId.toUpperCase()} TODA',
-      path: [from, to],
-      distanceKm: meters / 1000,
+      instruction: '$feederInstruction. $routeDescription.',
+      path: mappedPath,
+      distanceKm: distanceKm,
       estimatedTimeMin: minutes,
-      fare: 0,
-      todaId: point.todaId,
-      fareAvailable: false,
+      fare: fare,
+      todaId: terminal.todaId,
+      fareAvailable: true,
+      isEstimatedStreetPath: estimated,
+      isTricycleFeeder: isFeeder,
+      isMappedRoute: isMappedRoute,
     );
   }
 
-  TripLeg _walkLeg(LatLng from, LatLng to, String fromName, String toName) {
-    final meters = const Distance().as(LengthUnit.Meter, from, to);
-    final minutes = (meters / 75).round();
-    return TripLeg(
-      mode: TransitMode.walk,
-      fromName: fromName,
-      toName: toName,
-      instruction: 'Walk ${meters.round()} m ($minutes min) to $toName',
-      path: [from, to],
-      distanceKm: meters / 1000,
-      estimatedTimeMin: minutes,
-      fare: 0,
-      isEstimatedStreetPath: true,
+  Future<_TricycleSegment> _tricycleSegment(
+    LatLng from,
+    LatLng to,
+    String todaId,
+  ) async {
+    final directMeters = _distanceBetween(from, to);
+    if (directMeters < 1) {
+      return _TricycleSegment(
+        distanceMeters: directMeters,
+        path: const [],
+        isMappedRoute: false,
+        isEstimated: false,
+      );
+    }
+
+    final mapped = _mappedTricycleSegment(from, to, todaId);
+    if (mapped != null) return mapped;
+
+    final streetRoute = await _walkingRouteService.route(from, to);
+    return _TricycleSegment(
+      distanceMeters: streetRoute.distanceMeters,
+      path: const [],
+      isMappedRoute: false,
+      isEstimated: streetRoute.isEstimatedStreetPath,
     );
+  }
+
+  _TricycleSegment? _mappedTricycleSegment(
+    LatLng from,
+    LatLng to,
+    String todaId,
+  ) {
+    _TricycleSegment? closest;
+    for (final line in _lines.where((line) => line.todaId == todaId)) {
+      final start = RouteGeometry.projectOntoRoute(from, line.path);
+      final end = RouteGeometry.projectOntoRoute(to, line.path);
+      if (start == null ||
+          end == null ||
+          start.distanceMeters > _mappedRouteSnapMeters ||
+          end.distanceMeters > _mappedRouteSnapMeters) {
+        continue;
+      }
+      final path = start.routePosition <= end.routePosition
+          ? RouteGeometry.slice(
+              line.path,
+              start.routePosition,
+              end.routePosition,
+            )
+          : RouteGeometry.slice(
+              line.path,
+              end.routePosition,
+              start.routePosition,
+            ).reversed.toList();
+      if (path.length < 2) continue;
+      final candidate = _TricycleSegment(
+        distanceMeters: RouteGeometry.measure(path),
+        path: path,
+        isMappedRoute: true,
+        isEstimated: false,
+      );
+      if (closest == null ||
+          candidate.distanceMeters < closest.distanceMeters) {
+        closest = candidate;
+      }
+    }
+    return closest;
+  }
+
+  List<LatLng> _joinPaths(List<LatLng> first, List<LatLng> second) {
+    if (first.isEmpty) return second;
+    if (second.isEmpty) return first;
+    return [...first, ...second.skip(first.last == second.first ? 1 : 0)];
+  }
+
+  int _calculateTricycleFare(double distanceKm) {
+    final succeedingKm = math.max(0, distanceKm - tricycleBaseDistanceKm);
+    return (tricycleBaseFare + succeedingKm * tricycleSucceedingRatePerKm)
+        .round();
+  }
+
+  bool _canConnectToda(String first, String second) {
+    return first.toLowerCase() == second.toLowerCase() ||
+        _allowedTodaPairs.contains(_pairKey(first, second));
+  }
+
+  static String _pairKey(String first, String second) {
+    final pair = [first.toLowerCase(), second.toLowerCase()]..sort();
+    return '${pair[0]}|${pair[1]}';
+  }
+
+  int _originWalkIndex(TripOption option, int rideIndex) {
+    if (rideIndex <= 0) return -1;
+    for (var i = 0; i < rideIndex; i++) {
+      final leg = option.legs[i];
+      if (leg.mode == TransitMode.walk && leg.fromName == 'Origin') return i;
+    }
+    return -1;
+  }
+
+  int _destinationWalkIndex(TripOption option, int rideIndex) {
+    if (rideIndex < 0) return -1;
+    for (var i = rideIndex + 1; i < option.legs.length; i++) {
+      final leg = option.legs[i];
+      if (leg.mode == TransitMode.walk && leg.toName == 'Destination') {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  double _distanceToLeg(LatLng point, TripLeg leg) {
+    final path = leg.routePath ?? leg.path;
+    if (path.length < 2) return double.infinity;
+    return RouteGeometry.projectOntoRoute(point, path)?.distanceMeters ??
+        double.infinity;
+  }
+
+  double _distanceBetween(LatLng first, LatLng second) {
+    return const Distance().as(LengthUnit.Meter, first, second);
   }
 
   static String _todaId(String fileName) {
@@ -453,13 +837,59 @@ class TodaFeederService {
     final result = <TripOption>[];
     final signatures = <String>{};
     for (final option in options) {
-      final signature = option.legs
-          .map((leg) => '${leg.mode}:${leg.fromName}:${leg.toName}')
-          .join('|');
+      final signature = _optionSignature(option);
       if (signatures.add(signature)) result.add(option);
     }
     return result;
   }
+
+  List<TripOption> _selectOptions(List<TripOption> options) {
+    final selected = <TripOption>[];
+    final signatures = <String>{};
+
+    for (var topology = 0; topology < 4; topology++) {
+      TripOption? best;
+      for (final option in options) {
+        final hasJeepney = option.legs.any(
+          (leg) => leg.mode == TransitMode.jeepney,
+        );
+        final hasTricycle = option.legs.any(
+          (leg) => leg.mode == TransitMode.tricycle,
+        );
+        final feederCount = option.legs
+            .where((leg) => leg.mode == TransitMode.tricycle)
+            .length;
+        final matches = switch (topology) {
+          0 => hasJeepney && feederCount >= 2,
+          1 => hasJeepney && hasTricycle,
+          2 => hasTricycle && !hasJeepney,
+          _ => hasJeepney && !hasTricycle,
+        };
+        if (matches) {
+          best = option;
+          break;
+        }
+      }
+      if (best != null && signatures.add(_optionSignature(best))) {
+        selected.add(best);
+      }
+    }
+    selected.sort(_compare);
+
+    for (final option in options) {
+      if (selected.length == 4) break;
+      final signature = _optionSignature(option);
+      if (signatures.add(signature)) selected.add(option);
+    }
+    return selected.take(4).toList();
+  }
+
+  String _optionSignature(TripOption option) => option.legs
+      .map(
+        (leg) =>
+            '${leg.mode}:${leg.fromName}:${leg.toName}:${leg.routeId ?? ''}',
+      )
+      .join('|');
 }
 
 class _TodaPoint {
@@ -474,21 +904,22 @@ class _TodaPoint {
   });
 }
 
+class _TodaLine {
+  final String todaId;
+  final List<LatLng> path;
+
+  const _TodaLine({required this.todaId, required this.path});
+}
+
 class _TodaConnection {
   final String todaId;
   final String pointName;
   final String jeepneyRouteId;
-  final String direction;
-  final double? originVicinityMeters;
-  final double? destinationVicinityMeters;
 
   const _TodaConnection({
     required this.todaId,
     required this.pointName,
     required this.jeepneyRouteId,
-    required this.direction,
-    this.originVicinityMeters,
-    this.destinationVicinityMeters,
   });
 
   factory _TodaConnection.fromJson(Map<String, dynamic> json) {
@@ -496,20 +927,22 @@ class _TodaConnection {
       todaId: json['toda_id'] as String,
       pointName: json['point_name'] as String,
       jeepneyRouteId: json['jeepney_route_id'] as String,
-      direction: json['direction'] as String? ?? 'both',
-      originVicinityMeters: (json['origin_vicinity_meters'] as num?)
-          ?.toDouble(),
-      destinationVicinityMeters: (json['destination_vicinity_meters'] as num?)
-          ?.toDouble(),
     );
   }
 }
 
-class _PointDistance {
-  final LatLng point;
-  final double distance;
+class _TricycleSegment {
+  final double distanceMeters;
+  final List<LatLng> path;
+  final bool isMappedRoute;
+  final bool isEstimated;
 
-  const _PointDistance(this.point, this.distance);
+  const _TricycleSegment({
+    required this.distanceMeters,
+    required this.path,
+    required this.isMappedRoute,
+    required this.isEstimated,
+  });
 }
 
 class TodaSuggestion {

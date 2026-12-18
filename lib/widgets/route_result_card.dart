@@ -61,6 +61,10 @@ class RouteResultCard extends StatelessWidget {
             'Walk ${option.totalWalkingMeters.round()} m total',
             style: const TextStyle(fontSize: 12, color: Colors.black54),
           ),
+          Text(
+            'Estimated total distance ${option.totalDistanceKm.toStringAsFixed(1)} km',
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
           if (option.alternativePlacards.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
@@ -165,9 +169,8 @@ class RouteResultCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    leg.todaId == null
-                        ? 'Tricycle / TODA'
-                        : '${leg.todaId!.toUpperCase()} TODA',
+                    '${leg.isTricycleFeeder ? 'Tricycle Feeder' : 'Tricycle'}'
+                    '${leg.todaId == null ? '' : ' · ${leg.todaId!.toUpperCase()} TODA'}',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -183,6 +186,20 @@ class RouteResultCard extends StatelessWidget {
             Text(
               '${leg.distanceKm.toStringAsFixed(1)} km  •  ${leg.estimatedTimeMin} min',
               style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              leg.isMappedRoute
+                  ? 'Mapped TODA route'
+                  : leg.isEstimatedStreetPath
+                  ? 'Estimated distance using a 1.3× detour; no mapped tricycle route'
+                  : 'Street-network distance; no tricycle route polyline shown',
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              leg.instruction,
+              style: const TextStyle(fontSize: 12, color: Colors.black87),
             ),
           ],
         ),

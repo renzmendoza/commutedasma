@@ -18,6 +18,22 @@ class FareBreakdown {
     required this.passengerType,
     required this.jeepneyLegFares,
   });
+
+  FareBreakdown copyWith({
+    int? totalFare,
+    int? regularTotalFare,
+    int? discountedTotalFare,
+    PassengerFareType? passengerType,
+    List<int>? jeepneyLegFares,
+  }) {
+    return FareBreakdown(
+      totalFare: totalFare ?? this.totalFare,
+      regularTotalFare: regularTotalFare ?? this.regularTotalFare,
+      discountedTotalFare: discountedTotalFare ?? this.discountedTotalFare,
+      passengerType: passengerType ?? this.passengerType,
+      jeepneyLegFares: jeepneyLegFares ?? this.jeepneyLegFares,
+    );
+  }
 }
 
 class TripLeg {
@@ -48,6 +64,8 @@ class TripLeg {
   final bool isEstimatedStreetPath;
   final String? todaId;
   final bool fareAvailable;
+  final bool isTricycleFeeder;
+  final bool isMappedRoute;
 
   const TripLeg({
     required this.mode,
@@ -77,6 +95,8 @@ class TripLeg {
     this.isEstimatedStreetPath = false,
     this.todaId,
     this.fareAvailable = true,
+    this.isTricycleFeeder = false,
+    this.isMappedRoute = false,
   });
 
   TripLeg copyWith({
@@ -106,6 +126,8 @@ class TripLeg {
     bool? isEstimatedStreetPath,
     String? todaId,
     bool? fareAvailable,
+    bool? isTricycleFeeder,
+    bool? isMappedRoute,
   }) {
     return TripLeg(
       mode: mode,
@@ -137,6 +159,8 @@ class TripLeg {
           isEstimatedStreetPath ?? this.isEstimatedStreetPath,
       todaId: todaId ?? this.todaId,
       fareAvailable: fareAvailable ?? this.fareAvailable,
+      isTricycleFeeder: isTricycleFeeder ?? this.isTricycleFeeder,
+      isMappedRoute: isMappedRoute ?? this.isMappedRoute,
     );
   }
 }
@@ -161,6 +185,9 @@ class TripOption {
   });
 
   int get totalFare => fareBreakdown.totalFare;
+
+  double get totalDistanceKm =>
+      legs.fold(0.0, (total, leg) => total + leg.distanceKm);
 
   double get totalWalkingMeters => legs
       .where((leg) => leg.mode == TransitMode.walk)

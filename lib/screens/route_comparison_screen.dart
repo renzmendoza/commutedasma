@@ -39,6 +39,17 @@ class _RouteComparisonScreenState extends State<RouteComparisonScreen> {
   PassengerFareType _passengerType = PassengerFareType.regular;
   TodaSuggestion? _selectedTodaSuggestion;
 
+  List<TodaSuggestion> get _uniqueTodaSuggestions {
+    final suggestionsByLocation = <String, TodaSuggestion>{};
+    for (final suggestion in widget.todaSuggestions) {
+      final locationKey =
+          '${suggestion.location.latitude.toStringAsFixed(6)},'
+          '${suggestion.location.longitude.toStringAsFixed(6)}';
+      suggestionsByLocation.putIfAbsent(locationKey, () => suggestion);
+    }
+    return suggestionsByLocation.values.toList(growable: false);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -255,7 +266,7 @@ class _RouteComparisonScreenState extends State<RouteComparisonScreen> {
                         ),
                         MarkerLayer(
                           markers: [
-                            for (final suggestion in widget.todaSuggestions)
+                            for (final suggestion in _uniqueTodaSuggestions)
                               Marker(
                                 point: suggestion.location,
                                 width: 44,

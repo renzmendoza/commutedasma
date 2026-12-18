@@ -44,8 +44,40 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<TripOption> _commuteOptions = [];
   TripOption? _selectedOption;
   bool _showResults = false;
+  bool _showTodaTerminalMarkers = false;
   bool _isLoading = false;
   List<TransitStop> _todaStops = [];
+
+  List<TransitStop> get _visibleTodaStops {
+    final from = _fromLatLng;
+    final to = _toLatLng;
+    if (!_showTodaTerminalMarkers || from == null || to == null) {
+      return const [];
+    }
+
+    final visible = <TransitStop>[];
+    final seenLocations = <String>{};
+    for (final stop in _todaStops) {
+      final originDistance = const Distance().as(
+        LengthUnit.Meter,
+        from,
+        stop.location,
+      );
+      final destinationDistance = const Distance().as(
+        LengthUnit.Meter,
+        to,
+        stop.location,
+      );
+      if (originDistance > 500 && destinationDistance > 1200) continue;
+      if (originDistance <= 35 || destinationDistance <= 35) continue;
+
+      final locationKey =
+          '${stop.location.latitude.toStringAsFixed(6)},'
+          '${stop.location.longitude.toStringAsFixed(6)}';
+      if (seenLocations.add(locationKey)) visible.add(stop);
+    }
+    return visible;
+  }
 
   @override
   void initState() {
@@ -106,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final fileName in fileNames) {
       try {
         final content = await rootBundle.loadString(
-          'assets/toda_routes/$fileName',
+          'assets/toda_terminal_points/$fileName',
         );
         final data = json.decode(content) as Map<String, dynamic>;
         final features = data['features'] as List<dynamic>? ?? const [];
@@ -162,6 +194,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onSearchChanged() {
+    if (_showTodaTerminalMarkers) {
+      setState(() => _showTodaTerminalMarkers = false);
+    }
+
     // Determine which focus node to check based on selection state
     final activeFocusNode = _isSelectingFrom ? _fromFocus : _toFocus;
 
@@ -245,6 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _toController.text = 'Pinning...';
       }
       _searchResults = [];
+      _showTodaTerminalMarkers = false;
     });
     _reverseGeocode(latLng);
     FocusManager.instance.primaryFocus?.unfocus();
@@ -267,6 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _searchResults = [];
       _selectedOption = null;
       _showResults = false;
+      _showTodaTerminalMarkers = false;
     });
 
     _mapController.move(point, 15.0);
@@ -318,6 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _fromController.text = 'My Current Location';
         _isLoading = false;
         _showResults = false;
+        _showTodaTerminalMarkers = false;
       });
 
       _mapController.move(point, 15.0);
@@ -336,7 +375,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    Navigator.of(context).push(
+    setState(() => _showTodaTerminalMarkers = true);
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => RouteLoadingScreen(
           fromPoint: _fromLatLng!,
@@ -350,6 +390,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+    if (mounted) {
+      setState(() => _showTodaTerminalMarkers = false);
+    }
   }
 
   void _openSelectOnMap(bool isFrom) async {
@@ -373,6 +416,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _toLatLng = result['point'];
           _toController.text = result['name'];
         }
+        _showTodaTerminalMarkers = false;
       });
     }
   }
@@ -402,20 +446,28 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (_selectedOption != null)
                 PolylineLayer(
-                  polylines: _selectedOption!.legs.map((segment) {
-                    return Polyline(
-                      points: segment.path,
-                      color: _getModeColor(segment.mode),
-                      strokeWidth: 5,
-                      pattern: segment.mode == TransitMode.walk
-                          ? StrokePattern.dashed(segments: const [10, 8])
-                          : const StrokePattern.solid(),
-                    );
-                  }).toList(),
+                  polylines: _selectedOption!.legs
+                      .where(
+                        (segment) =>
+                            segment.path.length >= 2 &&
+                            (segment.mode != TransitMode.tricycle ||
+                                segment.isMappedRoute),
+                      )
+                      .map((segment) {
+                        return Polyline(
+                          points: segment.path,
+                          color: _getModeColor(segment.mode),
+                          strokeWidth: 5,
+                          pattern: segment.mode == TransitMode.walk
+                              ? StrokePattern.dashed(segments: const [10, 8])
+                              : const StrokePattern.solid(),
+                        );
+                      })
+                      .toList(),
                 ),
               MarkerLayer(
                 markers: [
-                  ..._todaStops.map(
+                  ..._visibleTodaStops.map(
                     (stop) => Marker(
                       point: stop.location,
                       width: 44,
@@ -804,7 +856,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             IconButton(
                               onPressed: () =>
-                                  setState(() => _showResults = false),
+                                  setState(() {
+                                    _showResults = false;
+                                    _showTodaTerminalMarkers = false;
+                                  }),
                               icon: const Icon(Icons.close),
                               style: IconButton.styleFrom(
                                 backgroundColor: Colors.grey[100],
